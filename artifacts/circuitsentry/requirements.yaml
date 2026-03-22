@@ -1,0 +1,23 @@
+packages:
+  "framer-motion": "For stunning page transitions, hero animations, and micro-interactions"
+  "clsx": "For conditional tailwind class merging"
+  "tailwind-merge": "For merging tailwind classes safely"
+  "@hookform/resolvers": "For Zod schema validation in react-hook-form"
+  "react-hook-form": "For robust form state management"
+  "date-fns": "For readable date formatting in the admin dashboard"
+
+images:
+  - path: "artifacts/circuitsentry/public/images/hero-bg.png"
+    description: "Dark, premium architectural or electrical concept background. Subtle electric blue lighting illuminating a modern server room, circuit traces, or high-end architectural wiring. Deep navy and black tones, professional and cinematic."
+    aspect_ratio: "16:9"
+  - path: "artifacts/circuitsentry/public/images/logo-icon.png"
+    description: "A bold, modern, premium logo icon for an electrical company named 'CircuitSentry'. Minimalist lightning bolt or shield and circuit hybrid, glowing electric blue on a pure transparent or very dark background."
+    aspect_ratio: "1:1"
+  - path: "artifacts/circuitsentry/public/images/about-circuit.png"
+    description: "Abstract 3D render of a futuristic circuit board or electrical distribution panel. Glowing blue lines and metallic dark surfaces. High contrast, studio lighting, depth of field."
+    aspect_ratio: "4:3"
+
+notes:
+  - React Query hooks are imported from @workspace/api-client-react
+  - WhatsApp redirect happens immediately after successful API mutation
+  - The admin portal assumes token-based auth stored in localStorage
