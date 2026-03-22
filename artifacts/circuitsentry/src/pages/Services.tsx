@@ -10,7 +10,7 @@ const SERVICES_LIST = [
     price: "Custom Quote",
     icon: Code2,
     desc: "Custom software solutions built for your business — from web apps and APIs to automation tools. Scalable, modern, and built to grow with you.",
-    image: `${import.meta.env.BASE_URL}images/owner1.jpg`,
+    image: `${import.meta.env.BASE_URL}images/dev-coding.png`,
   },
   {
     id: "webdesign",
@@ -26,7 +26,7 @@ const SERVICES_LIST = [
     price: "Custom Quote",
     icon: LayoutDashboard,
     desc: "Management platforms, booking systems, school portals, church management systems, and more. Purpose-built for institutions that need structure and efficiency.",
-    image: `${import.meta.env.BASE_URL}images/owner2.jpg`,
+    image: `${import.meta.env.BASE_URL}images/dev-platform.png`,
   },
   {
     id: "cellphones",
