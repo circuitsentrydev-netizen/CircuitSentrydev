@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Code2, Globe, LayoutDashboard, Smartphone, Unlock, Church, GraduationCap, Building2 } from "lucide-react";
+import { Code2, Globe, LayoutDashboard, Smartphone, Unlock, Church, GraduationCap, Building2, Star } from "lucide-react";
 
 const SERVICES_LIST = [
   {
@@ -10,7 +10,7 @@ const SERVICES_LIST = [
     price: "Custom Quote",
     icon: Code2,
     desc: "Custom software solutions built for your business — from web apps and APIs to automation tools. Scalable, modern, and built to grow with you.",
-    image: null,
+    image: `${import.meta.env.BASE_URL}images/owner1.jpg`,
   },
   {
     id: "webdesign",
@@ -26,7 +26,7 @@ const SERVICES_LIST = [
     price: "Custom Quote",
     icon: LayoutDashboard,
     desc: "Management platforms, booking systems, school portals, church management systems, and more. Purpose-built for institutions that need structure and efficiency.",
-    image: null,
+    image: `${import.meta.env.BASE_URL}images/owner2.jpg`,
   },
   {
     id: "cellphones",
@@ -77,11 +77,11 @@ export default function Services() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.1 }}
-              className="bg-card border border-border/50 hover:border-primary/40 rounded-2xl overflow-hidden flex flex-col group transition-all duration-300"
+              className="bg-card border border-border/50 hover:border-primary/40 rounded-2xl overflow-hidden flex flex-col group transition-all duration-300 hover:shadow-lg hover:shadow-primary/5"
             >
               {/* Gallery for cellphone repairs */}
               {service.gallery && (
-                <div className="grid grid-cols-3 h-44">
+                <div className="grid grid-cols-3 h-48">
                   {service.gallery.map((img, idx) => (
                     <img
                       key={idx}
@@ -92,14 +92,17 @@ export default function Services() {
                   ))}
                 </div>
               )}
-              {/* Single image for web design etc */}
+
+              {/* Single image */}
               {service.image && !service.gallery && (
-                <div className="h-44 overflow-hidden">
+                <div className="h-52 overflow-hidden relative">
                   <img
                     src={service.image}
                     alt={service.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                   />
+                  {/* Gradient overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent opacity-60" />
                 </div>
               )}
 
@@ -126,6 +129,40 @@ export default function Services() {
               </div>
             </motion.div>
           ))}
+        </div>
+
+        {/* Meet the Team */}
+        <div className="mb-20">
+          <div className="glass-panel rounded-3xl overflow-hidden">
+            <div className="grid md:grid-cols-2 gap-0">
+              <div className="relative h-80 md:h-auto overflow-hidden">
+                <img
+                  src={`${import.meta.env.BASE_URL}images/owner1.jpg`}
+                  alt="CircuitSentry founder"
+                  className="w-full h-full object-cover object-top"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent to-card/60 hidden md:block" />
+              </div>
+              <div className="p-10 flex flex-col justify-center">
+                <div className="flex items-center gap-2 mb-4">
+                  <Star className="w-5 h-5 text-primary fill-primary/50" />
+                  <span className="text-primary text-sm font-semibold uppercase tracking-widest">About Us</span>
+                </div>
+                <h2 className="text-3xl font-display font-bold text-white mb-4">Built by Passionate Tech Professionals</h2>
+                <p className="text-muted-foreground mb-6 leading-relaxed">
+                  CircuitSentry was founded with one goal: to make professional tech services accessible to everyone in South Africa — from individuals needing a phone repaired, to churches and schools needing digital platforms.
+                </p>
+                <div className="flex gap-3 flex-wrap">
+                  <a href="https://wa.me/27680459825" target="_blank" rel="noreferrer">
+                    <Button size="sm" className="bg-[#25D366] text-white hover:bg-[#20bd5a]">Chat on WhatsApp</Button>
+                  </a>
+                  <Link href="/contact">
+                    <Button size="sm" variant="outline">Send a Message</Button>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Who We Serve */}

@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Zap, Menu, X } from "lucide-react";
+import { Zap, Menu, X, ShieldCheck } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -40,7 +40,7 @@ export function Navbar() {
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-8">
+        <nav className="hidden md:flex items-center gap-6">
           {links.map((link) => (
             <Link
               key={link.href}
@@ -56,7 +56,23 @@ export function Navbar() {
               )}
             </Link>
           ))}
-          <a href="tel:+27680459825" className="ml-4">
+
+          {/* Admin Portal Link */}
+          <Link href="/admin/login">
+            <Button
+              variant="ghost"
+              size="sm"
+              className={cn(
+                "flex items-center gap-1.5 text-xs font-semibold border border-border/50 hover:border-primary/50 hover:text-primary transition-all",
+                location.startsWith("/admin") ? "text-primary border-primary/50 bg-primary/5" : "text-muted-foreground"
+              )}
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              Admin Portal
+            </Button>
+          </Link>
+
+          <a href="tel:+27680459825" className="ml-2">
             <Button variant="outline" className="border-primary/50 text-primary hover:bg-primary hover:text-primary-foreground">
               Call Now
             </Button>
@@ -74,7 +90,7 @@ export function Navbar() {
 
       {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden absolute top-full left-0 w-full glass-panel border-t-0 p-4 flex flex-col gap-4 animate-in slide-in-from-top-4">
+        <div className="md:hidden absolute top-full left-0 w-full glass-panel border-t-0 p-4 flex flex-col gap-3 animate-in slide-in-from-top-4">
           {links.map((link) => (
             <Link
               key={link.href}
@@ -88,6 +104,14 @@ export function Navbar() {
               {link.label}
             </Link>
           ))}
+          <Link
+            href="/admin/login"
+            onClick={() => setMobileMenuOpen(false)}
+            className="p-4 rounded-xl font-medium transition-colors text-muted-foreground hover:bg-secondary flex items-center gap-2"
+          >
+            <ShieldCheck className="w-4 h-4 text-primary" />
+            Admin Portal
+          </Link>
           <a href="tel:+27680459825" onClick={() => setMobileMenuOpen(false)}>
             <Button className="w-full mt-2">Call 068 045 9825</Button>
           </a>
