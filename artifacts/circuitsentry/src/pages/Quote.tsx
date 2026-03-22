@@ -7,17 +7,15 @@ import { useSubmitMessage } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Calculator, Send, MessageSquare, ArrowRight, CheckCircle2 } from "lucide-react";
+import { Calculator, MessageSquare, ArrowRight, CheckCircle2 } from "lucide-react";
 
-// Service base prices
 const SERVICES = {
-  "Residential Wiring": 1500,
-  "Commercial Wiring": 3500,
-  "Panel Upgrades": 2500,
-  "Lighting Installation": 800,
-  "Safety Inspections": 600,
-  "Emergency Repairs": 1200,
-  "Solar Installation": 8000
+  "Website Design (Basic)": 3500,
+  "Website Design (Advanced)": 8000,
+  "Software Development": 15000,
+  "Digital Platform / Portal": 12000,
+  "Cellphone Repair": 350,
+  "PJOY Phone Unlock": 250,
 } as const;
 
 type ServiceKey = keyof typeof SERVICES;
@@ -46,47 +44,43 @@ export default function Quote() {
   const handleCalculate = () => {
     if (!selectedService) return;
     const basePrice = SERVICES[selectedService];
-    // Create an estimated range (base to base + 30%)
-    const maxPrice = Math.round(basePrice * 1.3);
-    setCalculatedRange(`R${basePrice.toLocaleString()} - R${maxPrice.toLocaleString()}`);
+    const maxPrice = Math.round(basePrice * 1.4);
+    setCalculatedRange(`R${basePrice.toLocaleString()} – R${maxPrice.toLocaleString()}`);
     setStep(2);
   };
 
   const onSubmit = (data: QuoteFormValues) => {
     if (!selectedService || !calculatedRange) return;
-
-    submitQuote({
-      data: {
-        name: data.name,
-        email: data.email,
-        phone: data.phone,
-        message: data.message,
-        service: selectedService,
-        estimatedPrice: calculatedRange,
-        messageType: "quote"
-      }
-    }, {
-      onSuccess: () => {
-        setStep(3);
-      }
-    });
+    submitQuote(
+      {
+        data: {
+          name: data.name,
+          email: data.email,
+          phone: data.phone,
+          message: data.message,
+          service: selectedService,
+          estimatedPrice: calculatedRange,
+          messageType: "quote",
+        },
+      },
+      { onSuccess: () => setStep(3) }
+    );
   };
 
   const sendToWhatsApp = () => {
     const text = encodeURIComponent(
       `Hello CircuitSentry! I requested a quote online.\n\n` +
-      `*Service:* ${selectedService}\n` +
-      `*Estimated Price:* ${calculatedRange}\n\n` +
-      `*My Name:* ${form.getValues().name}\n` +
-      `*Phone:* ${form.getValues().phone}\n\n` +
-      `*Details:* ${form.getValues().message}`
+        `*Service:* ${selectedService}\n` +
+        `*Estimated Price:* ${calculatedRange}\n\n` +
+        `*My Name:* ${form.getValues().name}\n` +
+        `*Phone:* ${form.getValues().phone}\n\n` +
+        `*Details:* ${form.getValues().message}`
     );
-    window.open(`https://wa.me/27680459825?text=${text}`, '_blank');
+    window.open(`https://wa.me/27680459825?text=${text}`, "_blank");
   };
 
   return (
     <div className="min-h-screen pt-28 pb-20 relative flex flex-col items-center">
-      {/* Background flare */}
       <div className="absolute top-40 w-[600px] h-[600px] bg-primary/5 blur-[150px] rounded-full pointer-events-none -z-10" />
 
       <div className="w-full max-w-2xl px-4 sm:px-6">
@@ -100,8 +94,7 @@ export default function Quote() {
 
         <div className="glass-panel p-6 sm:p-10 rounded-3xl relative overflow-hidden">
           <AnimatePresence mode="wait">
-            
-            {/* STEP 1: CALCULATOR */}
+            {/* STEP 1: SELECT SERVICE */}
             {step === 1 && (
               <motion.div
                 key="step1"
@@ -118,8 +111,8 @@ export default function Quote() {
                         key={service}
                         onClick={() => setSelectedService(service)}
                         className={`text-left px-4 py-4 rounded-xl border transition-all duration-200 ${
-                          selectedService === service 
-                            ? "border-primary bg-primary/10 text-primary shadow-[0_0_15px_rgba(37,99,235,0.2)]" 
+                          selectedService === service
+                            ? "border-primary bg-primary/10 text-primary shadow-[0_0_15px_rgba(37,99,235,0.2)]"
                             : "border-border bg-card/50 text-muted-foreground hover:bg-secondary/80"
                         }`}
                       >
@@ -129,9 +122,9 @@ export default function Quote() {
                   </div>
                 </div>
 
-                <Button 
-                  variant="calculator" 
-                  size="lg" 
+                <Button
+                  variant="calculator"
+                  size="lg"
                   className="w-full h-16 text-lg mt-4"
                   onClick={handleCalculate}
                   disabled={!selectedService}
@@ -161,25 +154,36 @@ export default function Quote() {
                     <div className="space-y-2">
                       <label className="text-sm font-medium text-white">Full Name</label>
                       <Input placeholder="John Doe" {...form.register("name")} />
-                      {form.formState.errors.name && <p className="text-xs text-destructive">{form.formState.errors.name.message}</p>}
+                      {form.formState.errors.name && (
+                        <p className="text-xs text-destructive">{form.formState.errors.name.message}</p>
+                      )}
                     </div>
                     <div className="space-y-2">
                       <label className="text-sm font-medium text-white">Email Address</label>
                       <Input placeholder="john@example.com" type="email" {...form.register("email")} />
-                      {form.formState.errors.email && <p className="text-xs text-destructive">{form.formState.errors.email.message}</p>}
+                      {form.formState.errors.email && (
+                        <p className="text-xs text-destructive">{form.formState.errors.email.message}</p>
+                      )}
                     </div>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-white">Phone Number (For WhatsApp)</label>
-                    <Input placeholder="068 045 9825" {...form.register("phone")} />
-                    {form.formState.errors.phone && <p className="text-xs text-destructive">{form.formState.errors.phone.message}</p>}
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-sm font-medium text-white">Project Details / Location</label>
-                    <Textarea placeholder="Please describe your requirements..." {...form.register("message")} />
-                    {form.formState.errors.message && <p className="text-xs text-destructive">{form.formState.errors.message.message}</p>}
+                    <label className="text-sm font-medium text-white">Phone Number (For WhatsApp)</label>
+                    <Input placeholder="068 045 9825" {...form.register("phone")} />
+                    {form.formState.errors.phone && (
+                      <p className="text-xs text-destructive">{form.formState.errors.phone.message}</p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-white">Project Details / Description</label>
+                    <Textarea
+                      placeholder="Please describe your requirements, goals, or device model..."
+                      {...form.register("message")}
+                    />
+                    {form.formState.errors.message && (
+                      <p className="text-xs text-destructive">{form.formState.errors.message.message}</p>
+                    )}
                   </div>
 
                   <div className="flex gap-4 pt-4">
@@ -195,7 +199,7 @@ export default function Quote() {
               </motion.div>
             )}
 
-            {/* STEP 3: SUCCESS & WHATSAPP REDIRECT */}
+            {/* STEP 3: SUCCESS */}
             {step === 3 && (
               <motion.div
                 key="step3"
@@ -208,22 +212,25 @@ export default function Quote() {
                 </div>
                 <h3 className="text-3xl font-display font-bold text-white">Quote Saved!</h3>
                 <p className="text-muted-foreground max-w-md mx-auto">
-                  Your details have been securely recorded. For the fastest response, send this estimate directly to our WhatsApp right now.
+                  Your details have been securely recorded. For the fastest response, send this estimate directly to our
+                  WhatsApp right now.
                 </p>
-                <Button 
-                  size="lg" 
+                <Button
+                  size="lg"
                   onClick={sendToWhatsApp}
                   className="bg-[#25D366] text-white hover:bg-[#20bd5a] hover:shadow-[0_0_20px_rgba(37,211,102,0.4)] w-full sm:w-auto px-8 py-6 text-lg mt-4 h-auto"
                 >
                   <MessageSquare className="mr-3 w-6 h-6" />
                   Send Quote on WhatsApp
                 </Button>
-                <button onClick={() => setStep(1)} className="text-sm text-muted-foreground hover:text-white mt-4 transition-colors">
+                <button
+                  onClick={() => { setStep(1); setSelectedService(""); setCalculatedRange(null); }}
+                  className="text-sm text-muted-foreground hover:text-white mt-4 transition-colors"
+                >
                   Calculate another quote
                 </button>
               </motion.div>
             )}
-
           </AnimatePresence>
         </div>
       </div>
