@@ -20,12 +20,18 @@ import type {
   AdminLoginInput,
   AdminLoginResponse,
   CreateMessageInput,
+  CreatePaymentInput,
   DeleteMessageParams,
+  DeletePaymentParams,
   ErrorResponse,
   GetAdminMessagesParams,
+  GetAdminPaymentsParams,
   HealthStatus,
   Message,
+  Payment,
   SuccessResponse,
+  UpdatePaymentStatusInput,
+  UpdatePaymentStatusParams,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -196,6 +202,92 @@ export const useSubmitMessage = <
   TContext
 > => {
   return useMutation(getSubmitMessageMutationOptions(options));
+};
+
+/**
+ * @summary Submit payment proof / confirmation
+ */
+export const getSubmitPaymentUrl = () => {
+  return `/api/payments`;
+};
+
+export const submitPayment = async (
+  createPaymentInput: CreatePaymentInput,
+  options?: RequestInit,
+): Promise<Payment> => {
+  return customFetch<Payment>(getSubmitPaymentUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createPaymentInput),
+  });
+};
+
+export const getSubmitPaymentMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitPayment>>,
+    TError,
+    { data: BodyType<CreatePaymentInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof submitPayment>>,
+  TError,
+  { data: BodyType<CreatePaymentInput> },
+  TContext
+> => {
+  const mutationKey = ["submitPayment"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof submitPayment>>,
+    { data: BodyType<CreatePaymentInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return submitPayment(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SubmitPaymentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof submitPayment>>
+>;
+export type SubmitPaymentMutationBody = BodyType<CreatePaymentInput>;
+export type SubmitPaymentMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Submit payment proof / confirmation
+ */
+export const useSubmitPayment = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitPayment>>,
+    TError,
+    { data: BodyType<CreatePaymentInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof submitPayment>>,
+  TError,
+  { data: BodyType<CreatePaymentInput> },
+  TContext
+> => {
+  return useMutation(getSubmitPaymentMutationOptions(options));
 };
 
 /**
@@ -479,4 +571,325 @@ export const useDeleteMessage = <
   TContext
 > => {
   return useMutation(getDeleteMessageMutationOptions(options));
+};
+
+/**
+ * @summary Get all payment submissions (admin only)
+ */
+export const getGetAdminPaymentsUrl = (params: GetAdminPaymentsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/admin/payments?${stringifiedParams}`
+    : `/api/admin/payments`;
+};
+
+export const getAdminPayments = async (
+  params: GetAdminPaymentsParams,
+  options?: RequestInit,
+): Promise<Payment[]> => {
+  return customFetch<Payment[]>(getGetAdminPaymentsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetAdminPaymentsQueryKey = (
+  params?: GetAdminPaymentsParams,
+) => {
+  return [`/api/admin/payments`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetAdminPaymentsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getAdminPayments>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  params: GetAdminPaymentsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getAdminPayments>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetAdminPaymentsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getAdminPayments>>
+  > = ({ signal }) => getAdminPayments(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getAdminPayments>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetAdminPaymentsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getAdminPayments>>
+>;
+export type GetAdminPaymentsQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get all payment submissions (admin only)
+ */
+
+export function useGetAdminPayments<
+  TData = Awaited<ReturnType<typeof getAdminPayments>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  params: GetAdminPaymentsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getAdminPayments>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetAdminPaymentsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update payment status (admin only)
+ */
+export const getUpdatePaymentStatusUrl = (
+  id: number,
+  params: UpdatePaymentStatusParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/admin/payments/${id}?${stringifiedParams}`
+    : `/api/admin/payments/${id}`;
+};
+
+export const updatePaymentStatus = async (
+  id: number,
+  updatePaymentStatusInput: UpdatePaymentStatusInput,
+  params: UpdatePaymentStatusParams,
+  options?: RequestInit,
+): Promise<Payment> => {
+  return customFetch<Payment>(getUpdatePaymentStatusUrl(id, params), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updatePaymentStatusInput),
+  });
+};
+
+export const getUpdatePaymentStatusMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updatePaymentStatus>>,
+    TError,
+    {
+      id: number;
+      data: BodyType<UpdatePaymentStatusInput>;
+      params: UpdatePaymentStatusParams;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updatePaymentStatus>>,
+  TError,
+  {
+    id: number;
+    data: BodyType<UpdatePaymentStatusInput>;
+    params: UpdatePaymentStatusParams;
+  },
+  TContext
+> => {
+  const mutationKey = ["updatePaymentStatus"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updatePaymentStatus>>,
+    {
+      id: number;
+      data: BodyType<UpdatePaymentStatusInput>;
+      params: UpdatePaymentStatusParams;
+    }
+  > = (props) => {
+    const { id, data, params } = props ?? {};
+
+    return updatePaymentStatus(id, data, params, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdatePaymentStatusMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updatePaymentStatus>>
+>;
+export type UpdatePaymentStatusMutationBody =
+  BodyType<UpdatePaymentStatusInput>;
+export type UpdatePaymentStatusMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Update payment status (admin only)
+ */
+export const useUpdatePaymentStatus = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updatePaymentStatus>>,
+    TError,
+    {
+      id: number;
+      data: BodyType<UpdatePaymentStatusInput>;
+      params: UpdatePaymentStatusParams;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updatePaymentStatus>>,
+  TError,
+  {
+    id: number;
+    data: BodyType<UpdatePaymentStatusInput>;
+    params: UpdatePaymentStatusParams;
+  },
+  TContext
+> => {
+  return useMutation(getUpdatePaymentStatusMutationOptions(options));
+};
+
+/**
+ * @summary Delete a payment record (admin only)
+ */
+export const getDeletePaymentUrl = (
+  id: number,
+  params: DeletePaymentParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/admin/payments/${id}?${stringifiedParams}`
+    : `/api/admin/payments/${id}`;
+};
+
+export const deletePayment = async (
+  id: number,
+  params: DeletePaymentParams,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(getDeletePaymentUrl(id, params), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeletePaymentMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deletePayment>>,
+    TError,
+    { id: number; params: DeletePaymentParams },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deletePayment>>,
+  TError,
+  { id: number; params: DeletePaymentParams },
+  TContext
+> => {
+  const mutationKey = ["deletePayment"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deletePayment>>,
+    { id: number; params: DeletePaymentParams }
+  > = (props) => {
+    const { id, params } = props ?? {};
+
+    return deletePayment(id, params, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeletePaymentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deletePayment>>
+>;
+
+export type DeletePaymentMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Delete a payment record (admin only)
+ */
+export const useDeletePayment = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deletePayment>>,
+    TError,
+    { id: number; params: DeletePaymentParams },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deletePayment>>,
+  TError,
+  { id: number; params: DeletePaymentParams },
+  TContext
+> => {
+  return useMutation(getDeletePaymentMutationOptions(options));
 };

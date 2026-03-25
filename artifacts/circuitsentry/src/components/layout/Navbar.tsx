@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Zap, Menu, X, ShieldCheck } from "lucide-react";
+import { Zap, Menu, X, ShieldCheck, CreditCard } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -9,6 +9,7 @@ const links = [
   { href: "/services", label: "Services" },
   { href: "/quote", label: "Get a Quote" },
   { href: "/contact", label: "Contact" },
+  { href: "/payment", label: "Pay Now" },
 ];
 
 export function Navbar() {

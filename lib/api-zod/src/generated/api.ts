@@ -28,6 +28,20 @@ export const SubmitMessageBody = zod.object({
 });
 
 /**
+ * @summary Submit payment proof / confirmation
+ */
+export const SubmitPaymentBody = zod.object({
+  clientName: zod.string(),
+  email: zod.string(),
+  phone: zod.string().optional(),
+  amount: zod.string(),
+  service: zod.string(),
+  paymentMethod: zod.string(),
+  reference: zod.string(),
+  proofDescription: zod.string().optional(),
+});
+
+/**
  * @summary Admin login
  */
 export const AdminLoginBody = zod.object({
@@ -72,6 +86,73 @@ export const DeleteMessageQueryParams = zod.object({
 });
 
 export const DeleteMessageResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string(),
+});
+
+/**
+ * @summary Get all payment submissions (admin only)
+ */
+export const GetAdminPaymentsQueryParams = zod.object({
+  token: zod.coerce.string(),
+});
+
+export const GetAdminPaymentsResponseItem = zod.object({
+  id: zod.number(),
+  clientName: zod.string(),
+  email: zod.string(),
+  phone: zod.string().optional(),
+  amount: zod.string(),
+  service: zod.string(),
+  paymentMethod: zod.string(),
+  reference: zod.string(),
+  proofDescription: zod.string().optional(),
+  status: zod.string(),
+  createdAt: zod.string(),
+});
+export const GetAdminPaymentsResponse = zod.array(GetAdminPaymentsResponseItem);
+
+/**
+ * @summary Update payment status (admin only)
+ */
+export const UpdatePaymentStatusParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdatePaymentStatusQueryParams = zod.object({
+  token: zod.coerce.string(),
+});
+
+export const UpdatePaymentStatusBody = zod.object({
+  status: zod.enum(["pending", "confirmed", "rejected"]),
+});
+
+export const UpdatePaymentStatusResponse = zod.object({
+  id: zod.number(),
+  clientName: zod.string(),
+  email: zod.string(),
+  phone: zod.string().optional(),
+  amount: zod.string(),
+  service: zod.string(),
+  paymentMethod: zod.string(),
+  reference: zod.string(),
+  proofDescription: zod.string().optional(),
+  status: zod.string(),
+  createdAt: zod.string(),
+});
+
+/**
+ * @summary Delete a payment record (admin only)
+ */
+export const DeletePaymentParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const DeletePaymentQueryParams = zod.object({
+  token: zod.coerce.string(),
+});
+
+export const DeletePaymentResponse = zod.object({
   success: zod.boolean(),
   message: zod.string(),
 });

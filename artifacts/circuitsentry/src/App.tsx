@@ -8,6 +8,7 @@ import Home from "@/pages/Home";
 import Services from "@/pages/Services";
 import Quote from "@/pages/Quote";
 import Contact from "@/pages/Contact";
+import Payment from "@/pages/Payment";
 import AdminLogin from "@/pages/AdminLogin";
 import AdminDashboard from "@/pages/AdminDashboard";
 import NotFound from "@/pages/not-found";
@@ -32,6 +33,7 @@ function Router() {
       <Route path="/services" component={Services} />
       <Route path="/quote" component={Quote} />
       <Route path="/contact" component={Contact} />
+      <Route path="/payment" component={Payment} />
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin/dashboard" component={AdminDashboard} />
       <Route component={NotFound} />

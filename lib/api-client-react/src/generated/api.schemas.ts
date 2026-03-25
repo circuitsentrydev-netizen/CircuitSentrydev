@@ -39,6 +39,44 @@ export interface Message {
   createdAt: string;
 }
 
+export interface CreatePaymentInput {
+  clientName: string;
+  email: string;
+  phone?: string;
+  amount: string;
+  service: string;
+  paymentMethod: string;
+  reference: string;
+  proofDescription?: string;
+}
+
+export interface Payment {
+  id: number;
+  clientName: string;
+  email: string;
+  phone?: string;
+  amount: string;
+  service: string;
+  paymentMethod: string;
+  reference: string;
+  proofDescription?: string;
+  status: string;
+  createdAt: string;
+}
+
+export type UpdatePaymentStatusInputStatus =
+  (typeof UpdatePaymentStatusInputStatus)[keyof typeof UpdatePaymentStatusInputStatus];
+
+export const UpdatePaymentStatusInputStatus = {
+  pending: "pending",
+  confirmed: "confirmed",
+  rejected: "rejected",
+} as const;
+
+export interface UpdatePaymentStatusInput {
+  status: UpdatePaymentStatusInputStatus;
+}
+
 export interface AdminLoginInput {
   username: string;
   password: string;
@@ -63,5 +101,17 @@ export type GetAdminMessagesParams = {
 };
 
 export type DeleteMessageParams = {
+  token: string;
+};
+
+export type GetAdminPaymentsParams = {
+  token: string;
+};
+
+export type UpdatePaymentStatusParams = {
+  token: string;
+};
+
+export type DeletePaymentParams = {
   token: string;
 };

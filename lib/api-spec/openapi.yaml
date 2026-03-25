@@ -8,11 +8,9 @@ servers:
     description: Base API path
 tags:
   - name: health
-    description: Health operations
   - name: messages
-    description: Client messages and quotes
   - name: admin
-    description: Admin authentication
+  - name: payments
 paths:
   /healthz:
     get:
@@ -40,11 +38,36 @@ paths:
               $ref: "#/components/schemas/CreateMessageInput"
       responses:
         "201":
-          description: Message submitted successfully
+          description: Message submitted
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Message"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /payments:
+    post:
+      operationId: submitPayment
+      tags: [payments]
+      summary: Submit payment proof / confirmation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePaymentInput"
+      responses:
+        "201":
+          description: Payment proof submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
         "400":
           description: Validation error
           content:
@@ -134,6 +157,97 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /admin/payments:
+    get:
+      operationId: getAdminPayments
+      tags: [admin]
+      summary: Get all payment submissions (admin only)
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of payments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Payment"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/payments/{id}:
+    patch:
+      operationId: updatePaymentStatus
+      tags: [admin]
+      summary: Update payment status (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePaymentStatusInput"
+      responses:
+        "200":
+          description: Payment updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deletePayment
+      tags: [admin]
+      summary: Delete a payment record (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Payment deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -141,8 +255,7 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
     CreateMessageInput:
       type: object
@@ -162,11 +275,7 @@ components:
         messageType:
           type: string
           enum: [contact, quote]
-      required:
-        - name
-        - email
-        - message
-        - messageType
+      required: [name, email, message, messageType]
 
     Message:
       type: object
@@ -189,13 +298,63 @@ components:
           type: string
         createdAt:
           type: string
-      required:
-        - id
-        - name
-        - email
-        - message
-        - messageType
-        - createdAt
+      required: [id, name, email, message, messageType, createdAt]
+
+    CreatePaymentInput:
+      type: object
+      properties:
+        clientName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        amount:
+          type: string
+        service:
+          type: string
+        paymentMethod:
+          type: string
+        reference:
+          type: string
+        proofDescription:
+          type: string
+      required: [clientName, email, amount, service, paymentMethod, reference]
+
+    Payment:
+      type: object
+      properties:
+        id:
+          type: integer
+        clientName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        amount:
+          type: string
+        service:
+          type: string
+        paymentMethod:
+          type: string
+        reference:
+          type: string
+        proofDescription:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+      required: [id, clientName, email, amount, service, paymentMethod, reference, status, createdAt]
+
+    UpdatePaymentStatusInput:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, confirmed, rejected]
+      required: [status]
 
     AdminLoginInput:
       type: object
@@ -204,9 +363,7 @@ components:
           type: string
         password:
           type: string
-      required:
-        - username
-        - password
+      required: [username, password]
 
     AdminLoginResponse:
       type: object
@@ -215,9 +372,7 @@ components:
           type: string
         message:
           type: string
-      required:
-        - token
-        - message
+      required: [token, message]
 
     SuccessResponse:
       type: object
@@ -226,14 +381,11 @@ components:
           type: boolean
         message:
           type: string
-      required:
-        - success
-        - message
+      required: [success, message]
 
     ErrorResponse:
       type: object
       properties:
         error:
           type: string
-      required:
-        - error
+      required: [error]
