@@ -1,0 +1,81 @@
+CIRCUITSENTRY — TERMS, POLICIES & PRIVACY
+==========================================
+Last updated: June 2025
+Governed by the laws of the Republic of South Africa
+
+------------------------------------------
+SECTION 1: TERMS OF SERVICE
+------------------------------------------
+
+Services
+CircuitSentry provides professional software development (websites, custom systems) and
+electronic/mobile device repair services.
+
+Project Scope
+Software projects are guided by an agreed scope. Changes to the scope may result in
+altered timelines and updated pricing.
+
+Data & Backups
+Customers must back up all data on devices before repairs and maintain backups of hosting
+environments during software integration. CircuitSentry is not liable for any data loss.
+
+Liability
+CircuitSentry is not liable for any indirect or consequential damages arising from our
+software, website, or repair services.
+
+Governing Law
+These terms are governed by the laws of the Republic of South Africa.
+
+------------------------------------------
+SECTION 2: REFUND & CANCELLATION POLICY
+------------------------------------------
+
+Software Project Termination Fee
+If a software project is cancelled or terminated mid-development by the client, a project
+termination fee of R740 will be charged, alongside billing for any milestones already
+completed. Upfront deposits are non-refundable once development or research begins.
+
+Digital Deliverables
+No refunds are issued once final software deployment, source code transfer, or website
+launching has occurred.
+
+Repair Cancellations
+You can cancel a repair booking for a full refund before we receive the device. Once
+diagnostics begin, the basic diagnostic fee is non-refundable.
+
+1-Week Repair Warranty
+We offer a 1-week workmanship warranty on parts replaced and repairs conducted. This
+excludes subsequent accidental damage, liquid damage, software tampering, or third-party
+repairs.
+
+Refund Processing
+Approved refunds are processed via Paystack back to the original payment method within
+5 to 10 business days.
+
+------------------------------------------
+SECTION 3: PRIVACY POLICY (POPIA COMPLIANT)
+------------------------------------------
+
+Data Collection
+We collect necessary personal details (name, contact info, device specs, or system
+credentials) strictly to deliver your services and process payments.
+
+Payment Security
+All online payments are handled securely via Paystack. CircuitSentry does not store or
+have access to your credit card or banking details.
+
+Data Sharing
+We do not sell or rent your information. Data is only shared with trusted partners (like
+couriers or secure hosting platforms) necessary to fulfill your service.
+
+Contact Us
+For any privacy or data queries, contact us at circuitsentrydev@gmail.com.
+
+------------------------------------------
+CONTACT
+------------------------------------------
+Email:    circuitsentrydev@gmail.com
+WhatsApp: 068 045 9825
+Website:  CircuitSentry
+
+© 2025 CircuitSentry. All rights reserved.

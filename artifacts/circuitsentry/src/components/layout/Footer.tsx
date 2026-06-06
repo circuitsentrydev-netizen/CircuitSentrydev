@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Zap, Mail, Phone, MapPin } from "lucide-react";
+import { Zap, Mail, Phone, MapPin, FileText } from "lucide-react";
 
 export function Footer() {
   return (
@@ -28,6 +28,8 @@ export function Footer() {
               <li><Link href="/services" className="hover:text-primary transition-colors">Our Services</Link></li>
               <li><Link href="/quote" className="hover:text-primary transition-colors">Cost Calculator</Link></li>
               <li><Link href="/contact" className="hover:text-primary transition-colors">Contact Us</Link></li>
+              <li><Link href="/payment" className="hover:text-primary transition-colors">Make a Payment</Link></li>
+              <li><Link href="/policies" className="hover:text-primary transition-colors">Policies & Terms</Link></li>
             </ul>
           </div>
 
@@ -61,9 +63,14 @@ export function Footer() {
           <p className="text-xs text-muted-foreground">
             © {new Date().getFullYear()} CircuitSentry. All rights reserved.
           </p>
-          <Link href="/admin/login" className="text-xs text-muted-foreground/50 hover:text-primary transition-colors">
-            Admin Portal
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link href="/policies" className="flex items-center gap-1.5 text-xs text-muted-foreground/70 hover:text-primary transition-colors">
+              <FileText className="w-3 h-3" /> Terms & Privacy
+            </Link>
+            <Link href="/admin/login" className="text-xs text-muted-foreground/50 hover:text-primary transition-colors">
+              Admin Portal
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

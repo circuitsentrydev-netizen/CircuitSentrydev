@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "9HdTKRtEYIpMvPATI6nFl"
+uri = "file://CircuitSentry-Policies.txt"
+type = "text"
+title = "CircuitSentry — Terms, Policies & Privacy (Text Document)"
