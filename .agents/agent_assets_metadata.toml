@@ -6,3 +6,9 @@ id = "9HdTKRtEYIpMvPATI6nFl"
 uri = "file://CircuitSentry-Policies.txt"
 type = "text"
 title = "CircuitSentry — Terms, Policies & Privacy (Text Document)"
+
+[[outputs]]
+id = "bs7LZlEpOxVJsikhTJVS6"
+uri = "file://circuitsentry-netlify.tar.gz"
+type = "unspecified"
+title = "CircuitSentry — Netlify Deploy Package"

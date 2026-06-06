@@ -1,0 +1,19 @@
+[build]
+  command = "pnpm --filter @workspace/circuitsentry run build"
+  publish = "artifacts/circuitsentry/dist/public"
+
+[build.environment]
+  PORT = "3000"
+  BASE_PATH = "/"
+  NODE_VERSION = "20"
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://circuitsentry.replit.app/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
