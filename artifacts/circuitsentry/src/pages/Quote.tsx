@@ -7,7 +7,8 @@ import { useSubmitMessage } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Calculator, MessageSquare, ArrowRight, CheckCircle2 } from "lucide-react";
+import { Calculator, MessageSquare, ArrowRight, CheckCircle2, Tag } from "lucide-react";
+import { getSaleStatus, applyDiscount } from "@/hooks/use-sale";
 
 const SERVICES = {
   "Website Design (Basic)": 3500,
@@ -33,7 +34,9 @@ export default function Quote() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [selectedService, setSelectedService] = useState<ServiceKey | "">("");
   const [calculatedRange, setCalculatedRange] = useState<string | null>(null);
+  const [discountedRange, setDiscountedRange] = useState<string | null>(null);
 
+  const sale = getSaleStatus();
   const { mutate: submitQuote, isPending } = useSubmitMessage();
 
   const form = useForm<QuoteFormValues>({
@@ -45,12 +48,27 @@ export default function Quote() {
     if (!selectedService) return;
     const basePrice = SERVICES[selectedService];
     const maxPrice = Math.round(basePrice * 1.4);
-    setCalculatedRange(`R${basePrice.toLocaleString()} – R${maxPrice.toLocaleString()}`);
+
+    const originalRange = `R${basePrice.toLocaleString("en-ZA")} – R${maxPrice.toLocaleString("en-ZA")}`;
+    setCalculatedRange(originalRange);
+
+    if (sale.isActive) {
+      const discBase = applyDiscount(basePrice, sale.discountPercent);
+      const discMax = applyDiscount(maxPrice, sale.discountPercent);
+      setDiscountedRange(`R${discBase.toLocaleString("en-ZA")} – R${discMax.toLocaleString("en-ZA")}`);
+    } else {
+      setDiscountedRange(null);
+    }
+
     setStep(2);
   };
 
   const onSubmit = (data: QuoteFormValues) => {
     if (!selectedService || !calculatedRange) return;
+    const finalPrice = sale.isActive && discountedRange
+      ? `${discountedRange} (20% sale discount applied)`
+      : calculatedRange;
+
     submitQuote(
       {
         data: {
@@ -59,7 +77,7 @@ export default function Quote() {
           phone: data.phone,
           message: data.message,
           service: selectedService,
-          estimatedPrice: calculatedRange,
+          estimatedPrice: finalPrice,
           messageType: "quote",
         },
       },
@@ -68,10 +86,12 @@ export default function Quote() {
   };
 
   const sendToWhatsApp = () => {
+    const finalPrice = sale.isActive && discountedRange ? discountedRange : calculatedRange;
+    const saleNote = sale.isActive ? "\n🎉 *20% WEBSITE SALE APPLIED!*" : "";
     const text = encodeURIComponent(
       `Hello CircuitSentry! I requested a quote online.\n\n` +
         `*Service:* ${selectedService}\n` +
-        `*Estimated Price:* ${calculatedRange}\n\n` +
+        `*Estimated Price:* ${finalPrice}${saleNote}\n\n` +
         `*My Name:* ${form.getValues().name}\n` +
         `*Phone:* ${form.getValues().phone}\n\n` +
         `*Details:* ${form.getValues().message}`
@@ -85,11 +105,22 @@ export default function Quote() {
 
       <div className="w-full max-w-2xl px-4 sm:px-6">
         <div className="text-center mb-10">
-          <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-6">
+          <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-6 relative">
             <Calculator className="w-8 h-8 text-primary" />
+            {sale.isActive && (
+              <span className="absolute -top-2 -right-2 bg-yellow-400 text-black text-[10px] font-black px-1.5 py-0.5 rounded-full">
+                SALE
+              </span>
+            )}
           </div>
           <h1 className="text-4xl font-display font-bold text-white mb-4">Project Estimator</h1>
           <p className="text-muted-foreground">Select a service to get a rough cost estimate instantly.</p>
+          {sale.isActive && (
+            <div className="mt-4 inline-flex items-center gap-2 bg-yellow-400/10 border border-yellow-400/30 text-yellow-400 text-sm font-semibold px-4 py-2 rounded-full">
+              <Tag className="w-4 h-4" />
+              {sale.discountPercent}% OFF websites this week — prices already reduced below!
+            </div>
+          )}
         </div>
 
         <div className="glass-panel p-6 sm:p-10 rounded-3xl relative overflow-hidden">
@@ -106,19 +137,45 @@ export default function Quote() {
                 <div>
                   <label className="block text-sm font-medium text-white mb-4">Select Service Required</label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {(Object.keys(SERVICES) as ServiceKey[]).map((service) => (
-                      <button
-                        key={service}
-                        onClick={() => setSelectedService(service)}
-                        className={`text-left px-4 py-4 rounded-xl border transition-all duration-200 ${
-                          selectedService === service
-                            ? "border-primary bg-primary/10 text-primary shadow-[0_0_15px_rgba(37,99,235,0.2)]"
-                            : "border-border bg-card/50 text-muted-foreground hover:bg-secondary/80"
-                        }`}
-                      >
-                        <span className="font-semibold block">{service}</span>
-                      </button>
-                    ))}
+                    {(Object.keys(SERVICES) as ServiceKey[]).map((service) => {
+                      const base = SERVICES[service];
+                      const isWebsite = service.toLowerCase().includes("website") || service.toLowerCase().includes("web");
+                      const showDiscount = sale.isActive && isWebsite;
+                      const discounted = showDiscount ? applyDiscount(base, sale.discountPercent) : null;
+
+                      return (
+                        <button
+                          key={service}
+                          onClick={() => setSelectedService(service)}
+                          className={`text-left px-4 py-4 rounded-xl border transition-all duration-200 relative ${
+                            selectedService === service
+                              ? "border-primary bg-primary/10 text-primary shadow-[0_0_15px_rgba(37,99,235,0.2)]"
+                              : "border-border bg-card/50 text-muted-foreground hover:bg-secondary/80"
+                          }`}
+                        >
+                          {showDiscount && (
+                            <span className="absolute top-2 right-2 bg-yellow-400 text-black text-[9px] font-black px-1.5 py-0.5 rounded-full">
+                              -{sale.discountPercent}%
+                            </span>
+                          )}
+                          <span className="font-semibold block mb-1">{service}</span>
+                          <span className="text-xs">
+                            {showDiscount ? (
+                              <>
+                                <span className="line-through text-muted-foreground mr-1">
+                                  R{base.toLocaleString("en-ZA")}
+                                </span>
+                                <span className="text-yellow-400 font-bold">
+                                  R{discounted!.toLocaleString("en-ZA")}
+                                </span>
+                              </>
+                            ) : (
+                              <span className="text-muted-foreground">From R{base.toLocaleString("en-ZA")}</span>
+                            )}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -145,7 +202,17 @@ export default function Quote() {
               >
                 <div className="bg-primary/5 border border-primary/20 rounded-2xl p-6 text-center">
                   <p className="text-sm text-primary font-medium uppercase tracking-widest mb-2">Estimated Range</p>
-                  <p className="text-4xl font-display font-extrabold text-white mb-2">{calculatedRange}</p>
+                  {sale.isActive && discountedRange ? (
+                    <>
+                      <p className="text-sm text-muted-foreground line-through mb-1">{calculatedRange}</p>
+                      <p className="text-4xl font-display font-extrabold text-yellow-400 mb-1">{discountedRange}</p>
+                      <span className="inline-flex items-center gap-1.5 bg-yellow-400/10 border border-yellow-400/30 text-yellow-400 text-xs font-bold px-3 py-1 rounded-full mb-2">
+                        <Tag className="w-3 h-3" /> {sale.discountPercent}% SALE DISCOUNT APPLIED
+                      </span>
+                    </>
+                  ) : (
+                    <p className="text-4xl font-display font-extrabold text-white mb-2">{calculatedRange}</p>
+                  )}
                   <p className="text-sm text-muted-foreground">For: {selectedService}</p>
                 </div>
 
@@ -211,6 +278,11 @@ export default function Quote() {
                   <CheckCircle2 className="w-10 h-10 text-green-500" />
                 </div>
                 <h3 className="text-3xl font-display font-bold text-white">Quote Saved!</h3>
+                {sale.isActive && (
+                  <div className="bg-yellow-400/10 border border-yellow-400/30 text-yellow-400 text-sm font-semibold px-4 py-2 rounded-xl flex items-center gap-2">
+                    <Tag className="w-4 h-4" /> Your {sale.discountPercent}% sale discount has been recorded!
+                  </div>
+                )}
                 <p className="text-muted-foreground max-w-md mx-auto">
                   Your details have been securely recorded. For the fastest response, send this estimate directly to our
                   WhatsApp right now.
@@ -224,7 +296,7 @@ export default function Quote() {
                   Send Quote on WhatsApp
                 </Button>
                 <button
-                  onClick={() => { setStep(1); setSelectedService(""); setCalculatedRange(null); }}
+                  onClick={() => { setStep(1); setSelectedService(""); setCalculatedRange(null); setDiscountedRange(null); }}
                   className="text-sm text-muted-foreground hover:text-white mt-4 transition-colors"
                 >
                   Calculate another quote

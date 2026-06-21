@@ -17,6 +17,7 @@ import NotFound from "@/pages/not-found";
 // Layout
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { SaleBanner } from "@/components/SaleBanner";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -49,6 +50,7 @@ function App() {
       <TooltipProvider>
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
           <div className="flex flex-col min-h-screen w-full relative bg-background">
+            <SaleBanner />
             <Navbar />
             <main className="flex-1">
               <Router />
